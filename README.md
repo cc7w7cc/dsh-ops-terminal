@@ -53,6 +53,18 @@ dsh plugin --profile web add github:cc7w7cc/dsh-ops-terminal
 - 密码不落盘，每次要重输
 - 串口和 USB 依赖浏览器授权，刷新或重新打开后要重新选设备
 - ADB (tcpip) 需要运行 DSH 的主机装了 `adb` 命令
+
+### 需要装什么（按连接方式）
+
+| 连接方式 | 依赖 | 没装会怎样 |
+|---|---|---|
+| USB 直连（WebUSB） | **什么都不用装**，走浏览器 API | — |
+| ADB (tcpip) | 主机要有 `adb`（Android Platform Tools） | 会提示装 platform-tools，其他方式不受影响 |
+| SSH | 无（用内置 ssh2） | — |
+| Telnet / nc | 无（用 Node 自带网络） | — |
+| 串口 | 无（走浏览器 Web Serial） | — |
+
+装 adb：Linux `apt install android-tools-adb`，macOS `brew install android-platform-tools`，Windows 下载 platform-tools 加进 PATH。
 - nc 和 ADB tcpip 没有 resize 通道，只能重连后应用新尺寸
 
 ## 开发
