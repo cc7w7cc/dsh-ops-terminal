@@ -147,8 +147,14 @@ async function startTerminal(adb, element, options = {}) {
     return `${prefix}exec sh`
   })()
   log(`terminal: ${target.kind} → ${command}`)
-  const process = await adb.subprocess.noneProtocol.pty(command)
-  log(`terminal: pty ${cols}x${rows}`)
+  // shell_v2 can tell the device's pty its size later (WindowSizeChange); the
+  // none-protocol pty is fixed at spawn, which is why a resized panel used to
+  // leave SSH/telnet wrapping at the old width.
+  const shellProtocol = adb.subprocess.shellProtocol
+  const process = shellProtocol !== undefined && shellProtocol.isSupported === true
+    ? await shellProtocol.pty({ command, terminalType: 'xterm-256color' })
+    : await adb.subprocess.noneProtocol.pty(command)
+  log(`terminal: pty ${cols}x${rows}${shellProtocol?.isSupported === true ? ' (shell_v2)' : ''}`)
 
   const encoder = new TextEncoder()
   const writer = process.input.getWriter()
@@ -196,7 +202,11 @@ async function startTerminal(adb, element, options = {}) {
   let fitTimer
   const onResize = () => {
     clearTimeout(fitTimer)
-    fitTimer = setTimeout(() => { try { fit.fit() } catch (error) { /* hidden */ } }, 160)
+    fitTimer = setTimeout(() => {
+      try { fit.fit() } catch (error) { /* hidden */ }
+      // Tell the device's pty too: it otherwise wraps at the size it started with.
+      try { process.resize?.(terminal.rows, terminal.cols) } catch (error) { /* gone */ }
+    }, 160)
   }
   const observer = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null
   observer?.observe(element)
