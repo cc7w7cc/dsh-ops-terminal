@@ -21,7 +21,7 @@ window.__ModuleLoader__.load({
 		const TAB_ID = "dsh-phone-tab/mirror";
 		// Bumped on every rebuild: the script URL must change so a cached copy from
 		// before the rebuild can never be reused.
-		const BUNDLE_VERSION = "20261231-59";
+		const BUNDLE_VERSION = "20261231-60";
 		const BUNDLE_URL = "/dsh-phone/webadb.js?v=" + BUNDLE_VERSION;
 		const CSS = `
 /* Only the tokens the inspector lists exist (bg-layer-1/2, border-l1/l2,
@@ -490,12 +490,12 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 				kind: KIND,
 				keepMounted: true,
 				priority: "extension",
-				title: () => "手机",
+				title: () => "终端",
 				guide: [{
 					id: "phone-terminal",
 					order: 210,
-					title: () => "手机终端",
-					description: () => "USB 直连 / ADB tcpip / SSH / Telnet / nc",
+					title: () => "终端",
+					description: () => "USB 直连 / ADB tcpip / SSH / Telnet / nc / 串口",
 				}],
 			};
 		}

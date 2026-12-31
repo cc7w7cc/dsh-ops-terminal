@@ -2,7 +2,7 @@
   "name": "dsh-phone-tab",
   "version": "0.1.0",
   "type": "module",
-  "description": "DeepSeek Harness 插件：右侧栏「手机」运维终端（不是投屏）。五种连接方式——USB 直连（浏览器内 WebUSB + ADB）、ADB (tcpip)、SSH、Telnet、nc；左侧设备栏（手风琴卡片，各方式独立保存表单）+ 中间 xterm 终端 + 底部诊断抽屉；网络模式由 Host 侧 `/phone-tab/net` 转发字节。",
+  "description": "DeepSeek Harness 插件：右侧栏「终端」标签页，连手机（USB/ADB）、服务器（SSH）、串口设备、Telnet/nc，多会话终端 + 诊断日志",
   "main": "lib/index.js",
   "license": "MIT",
   "dsh": {
@@ -28,6 +28,7 @@
     "client",
     "cordis.patch.yml",
     "README.md",
+    "DEVELOPMENT.md",
     "LICENSE"
   ],
   "dependencies": {
