@@ -17,11 +17,11 @@ window.__ModuleLoader__.load({
 
 		const name = "ops-terminal-client";
 		const inject = ["slots", "sidebarRightTabs", "sidebarRight"];
-		const KIND = "terminal";
+		const KIND = "ops-terminal";
 		const TAB_ID = "dsh-ops-terminal/terminal";
 		// Bumped on every rebuild: the script URL must change so a cached copy from
 		// before the rebuild can never be reused.
-		const BUNDLE_VERSION = "20261231-61";
+		const BUNDLE_VERSION = "20261231-62";
 
 		// The plugin was renamed from dsh-phone-tab; carry the saved forms/devices over
 		// once so nobody has to retype their hosts.
@@ -509,11 +509,11 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 				kind: KIND,
 				keepMounted: true,
 				priority: "extension",
-				title: () => "终端",
+				title: () => "终端管理器",
 				guide: [{
 					id: "phone-terminal",
 					order: 210,
-					title: () => "终端",
+					title: () => "终端管理器",
 					description: () => "USB 直连 / ADB tcpip / SSH / Telnet / nc / 串口",
 				}],
 			};
