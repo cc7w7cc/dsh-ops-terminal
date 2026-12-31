@@ -10,7 +10,7 @@ import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import xtermCss from './generated-xterm-css.js'
 
-const credentialStore = new AdbWebCredentialStore('dsh-phone-tab')
+const credentialStore = new AdbWebCredentialStore('dsh-ops-terminal')
 
 // A tiny log ring: the tab shows these lines, so a failure on someone else's
 // machine can be read without opening devtools.

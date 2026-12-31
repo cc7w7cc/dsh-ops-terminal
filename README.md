@@ -1,4 +1,4 @@
-# dsh-phone-tab
+# dsh-ops-terminal
 
 在 DeepSeek Harness 右侧栏开一个**终端**标签页：连手机、连服务器、连串口，一个面板里全搞定。
 
@@ -16,10 +16,10 @@
 
 ## 安装
 
-DSH 自带插件市场里搜 **dsh-phone-tab**，或命令行：
+DSH 自带插件市场里搜 **dsh-ops-terminal**，或命令行：
 
 ```sh
-dsh plugin --profile web add github:cc7w7cc/dsh-phone-tab
+dsh plugin --profile web add github:cc7w7cc/dsh-ops-terminal
 ```
 
 装完刷新页面，右侧栏 `＋` 里会出现 **终端**（或「手机终端」）卡片。

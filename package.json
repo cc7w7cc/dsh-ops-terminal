@@ -1,5 +1,5 @@
 {
-  "name": "dsh-phone-tab",
+  "name": "dsh-ops-terminal",
   "version": "0.1.0",
   "type": "module",
   "description": "DeepSeek Harness 插件：右侧栏「终端」标签页，连手机（USB/ADB）、服务器（SSH）、串口设备、Telnet/nc，多会话终端 + 诊断日志",

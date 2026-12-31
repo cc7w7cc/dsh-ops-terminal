@@ -1,28 +1,47 @@
-// dsh-phone-tab client half — a right-sidebar operations terminal: connect to a
+// dsh-ops-terminal client half — a right-sidebar operations terminal: connect to a
 // phone or a host over USB (WebUSB), adb tcpip, SSH, Telnet or nc.
 //
-// USB traffic stays in this page: the bundle served at /dsh-phone/webadb.js
+// USB traffic stays in this page: the bundle served at /dsh-ops-terminal/webadb.js
 // speaks the ADB protocol over WebUSB, so the Host never sees the device.
-// SSH / adb tcpip / Telnet / nc are relayed byte-for-byte by /phone-tab/net.
+// SSH / adb tcpip / Telnet / nc are relayed byte-for-byte by /ops-terminal/net.
 //
 // Layout: device rail (left) | xterm terminal (middle) | 诊断 drawer (bottom).
 // No screen mirroring: the panel is a terminal, nothing else.
 window.__ModuleLoader__.load({
-	id: "dsh-phone-tab",
+	id: "dsh-ops-terminal",
 	factory: (require) => {
 		var module = { exports: {} };
 		var exports = module.exports;
 		var react = require("react");
 		var h = react.createElement;
 
-		const name = "phone-tab-client";
+		const name = "ops-terminal-client";
 		const inject = ["slots", "sidebarRightTabs", "sidebarRight"];
-		const KIND = "phone-mirror";
-		const TAB_ID = "dsh-phone-tab/mirror";
+		const KIND = "terminal";
+		const TAB_ID = "dsh-ops-terminal/terminal";
 		// Bumped on every rebuild: the script URL must change so a cached copy from
 		// before the rebuild can never be reused.
-		const BUNDLE_VERSION = "20261231-60";
-		const BUNDLE_URL = "/dsh-phone/webadb.js?v=" + BUNDLE_VERSION;
+		const BUNDLE_VERSION = "20261231-61";
+
+		// The plugin was renamed from dsh-phone-tab; carry the saved forms/devices over
+		// once so nobody has to retype their hosts.
+		(function migrateStorage() {
+			try {
+				const store = window.localStorage;
+				if (store === undefined || store === null) return;
+				const legacy = [];
+				for (let i = 0; i < store.length; i++) {
+					const key = store.key(i);
+					if (typeof key === "string" && key.startsWith("dsh-phone-tab:")) legacy.push(key);
+				}
+				for (const key of legacy) {
+					const next = key.replace("dsh-phone-tab:", "dsh-ops-terminal:");
+					if (store.getItem(next) === null) store.setItem(next, store.getItem(key));
+					store.removeItem(key);
+				}
+			} catch (e) { /* storage blocked */ }
+		})();
+		const BUNDLE_URL = "/dsh-ops-terminal/webadb.js?v=" + BUNDLE_VERSION;
 		const CSS = `
 /* Only the tokens the inspector lists exist (bg-layer-1/2, border-l1/l2,
    label-primary/secondary). A missing token makes the whole declaration invalid,
@@ -296,7 +315,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 			if (target.kind === "nc") terminal.write("nc 是裸字节管道：输入直接发给对端；对端不回显时这里会本地回显，对端回显时自动关闭回显避免重复。\r\n\r\n");
 
 			const scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
-			socket = new WebSocket(`${scheme}//${window.location.host}/phone-tab/net`);
+			socket = new WebSocket(`${scheme}//${window.location.host}/ops-terminal/net`);
 			socket.binaryType = "arraybuffer";
 			const encoder = new TextEncoder();
 			// `nc` speaks raw bytes with no echo of its own, but the peer may echo (a real
@@ -412,7 +431,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 		}
 
 		function formStorageKey(kind) {
-			return `dsh-phone-tab:form:${kind}`;
+			return `dsh-ops-terminal:form:${kind}`;
 		}
 
 		/** Load every method's own form. Passwords are never written to storage. */
@@ -434,7 +453,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 			// Carry the pre-accordion "last-form" over once, so an existing user does not
 			// have to retype the host they just connected with.
 			try {
-				const legacy = JSON.parse(window.localStorage.getItem("dsh-phone-tab:last-form") ?? "null");
+				const legacy = JSON.parse(window.localStorage.getItem("dsh-ops-terminal:last-form") ?? "null");
 				if (legacy !== null && typeof legacy === "object") {
 					const kind = legacy.kind === "adb" ? "ssh" : legacy.kind;
 					const method = METHODS.find((item) => item.kind === kind);
@@ -477,9 +496,9 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 		}
 
 		function styleOnce() {
-			if (document.getElementById("dsh-phone-tab-style") !== null) return;
+			if (document.getElementById("dsh-ops-terminal-style") !== null) return;
 			const el = document.createElement("style");
-			el.id = "dsh-phone-tab-style";
+			el.id = "dsh-ops-terminal-style";
 			el.textContent = CSS;
 			document.head.appendChild(el);
 		}
@@ -511,7 +530,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 					if (window.__DSH_WEBADB !== undefined) resolve(window.__DSH_WEBADB);
 					else reject(new Error("bundle 加载了但没有导出 __DSH_WEBADB"));
 				};
-				script.onerror = () => reject(new Error("无法加载 /dsh-phone/webadb.js"));
+				script.onerror = () => reject(new Error("无法加载 /dsh-ops-terminal/webadb.js"));
 				document.head.appendChild(script);
 			});
 			return loadBundle.pending;
@@ -531,7 +550,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 			// localStorage so the layout survives a reload.
 			const [logHeight, setLogHeight] = react.useState(() => {
 				try {
-					const saved = Number(window.localStorage.getItem("dsh-phone-tab:log-height"));
+					const saved = Number(window.localStorage.getItem("dsh-ops-terminal:log-height"));
 					return Number.isFinite(saved) && saved >= 24 ? saved : 140;
 				} catch (e) { return 140; }
 			});
@@ -544,7 +563,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 			const railOpenRef = react.useRef(true);
 			const [railWidth, setRailWidth] = react.useState(() => {
 				try {
-					const saved = Number(window.localStorage.getItem("dsh-phone-tab:rail-width"));
+					const saved = Number(window.localStorage.getItem("dsh-ops-terminal:rail-width"));
 					return Number.isFinite(saved) && saved >= 48 ? saved : 150;
 				} catch (e) { return 150; }
 			});
@@ -606,7 +625,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 					setRailOpen(true);
 					setRailWidth((value) => {
 						const snapped = snap(value, RAIL_SNAPS, value);
-						try { window.localStorage.setItem("dsh-phone-tab:rail-width", String(snapped)); } catch (e) {}
+						try { window.localStorage.setItem("dsh-ops-terminal:rail-width", String(snapped)); } catch (e) {}
 						return snapped;
 					});
 				};
@@ -768,7 +787,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 					setLogOpen(true);
 					setLogHeight((value) => {
 						const snapped = snap(value, LOG_SNAPS, value);
-						try { window.localStorage.setItem("dsh-phone-tab:log-height", String(snapped)); } catch (e) {}
+						try { window.localStorage.setItem("dsh-ops-terminal:log-height", String(snapped)); } catch (e) {}
 						return snapped;
 					});
 				};
@@ -782,7 +801,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 				// The rail should survive a reload: a device you connected once is still
 				// listed (with its last known state) instead of the rail going empty.
 				try {
-					const raw = window.localStorage.getItem("dsh-phone-tab:devices");
+					const raw = window.localStorage.getItem("dsh-ops-terminal:devices");
 					const list = raw === null ? [] : JSON.parse(raw);
 					return Array.isArray(list) ? list.filter((item) => item !== null && typeof item === "object" && item.session !== undefined) : [];
 				} catch (e) { return []; }
@@ -828,7 +847,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 			};
 
 			react.useEffect(() => {
-				try { window.localStorage.setItem("dsh-phone-tab:devices", JSON.stringify(devices.slice(0, 12))); } catch (e) {}
+				try { window.localStorage.setItem("dsh-ops-terminal:devices", JSON.stringify(devices.slice(0, 12))); } catch (e) {}
 			}, [devices]);
 
 			// Ending the panel ends its sessions: closing the tab must behave like closing
@@ -946,7 +965,7 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 			const pullHostLogs = react.useCallback(() => {
 				// Ask only for lines newer than the last one seen. Re-fetching the whole
 				// ring every poll is what duplicated the log over and over.
-				fetch(`/dsh-phone/logs?since=${hostSeqRef.current}`, { credentials: "same-origin" })
+				fetch(`/dsh-ops-terminal/logs?since=${hostSeqRef.current}`, { credentials: "same-origin" })
 					.then((res) => res.json())
 					.then((data) => {
 						if (data.ok !== true || !Array.isArray(data.lines)) return;
@@ -1398,11 +1417,11 @@ select.ph-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-r
 			ctx.effect(() => {
 				const tabs = ctx.sidebarRightTabs;
 				if (tabs === undefined || typeof tabs.register !== "function") {
-					console.error("[phone-tab] sidebarRightTabs is unavailable");
+					console.error("[ops-terminal] sidebarRightTabs is unavailable");
 					return () => {};
 				}
 				return tabs.register(phoneDefinition());
-			}, "phone-tab: page type");
+			}, "ops-terminal: page type");
 
 			ctx.inject(["slots"], (scope) => {
 				if (!scope || !scope.slots || typeof scope.slots.register !== "function") return;

@@ -1,5 +1,5 @@
 # Adds the phone tab's host half: it only serves the WebUSB/ADB bundle, the
 # device traffic stays inside the browser.
 - insert:
-    - id: phone-tab
-      name: 'dsh-phone-tab'
+    - id: ops-terminal
+      name: 'dsh-ops-terminal'

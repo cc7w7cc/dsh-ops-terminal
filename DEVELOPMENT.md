@@ -14,12 +14,12 @@ client/vendor/webadb.js  打包产物（约 404 KB）
 
 | 路由 | 方法 | 鉴权 | 说明 |
 |---|---|---|---|
-| `/dsh-phone/webadb.js` | GET/HEAD | required | 打包好的 WebUSB + ADB + xterm 栈，`cache-control: no-store` |
-| `/dsh-phone/probe` | GET | required | `{ ok, bundleBytes }` |
-| `/dsh-phone/logs` | GET | required | Host 日志环（最多 200 行），支持 `?since=` 增量 |
-| `/phone-tab/net` | WebSocket | required | 字节转发；首帧 JSON 控制帧 `{ kind, host, port, user, password, cols, rows }`，之后二进制；后续控制帧 `{ resize: { cols, rows } }` |
-| `/dsh-phone/shot` | GET | required | 网络模式截图（界面已不用） |
-| `/dsh-phone/tap` | GET | required | 网络模式点击（界面已不用） |
+| `/dsh-ops-terminal/webadb.js` | GET/HEAD | required | 打包好的 WebUSB + ADB + xterm 栈，`cache-control: no-store` |
+| `/dsh-ops-terminal/probe` | GET | required | `{ ok, bundleBytes }` |
+| `/dsh-ops-terminal/logs` | GET | required | Host 日志环（最多 200 行），支持 `?since=` 增量 |
+| `/ops-terminal/net` | WebSocket | required | 字节转发；首帧 JSON 控制帧 `{ kind, host, port, user, password, cols, rows }`，之后二进制；后续控制帧 `{ resize: { cols, rows } }` |
+| `/dsh-ops-terminal/shot` | GET | required | 网络模式截图（界面已不用） |
+| `/dsh-ops-terminal/tap` | GET | required | 网络模式点击（界面已不用） |
 
 ## 依赖
 
@@ -27,7 +27,7 @@ Host 侧（`dependencies`）：
 
 | 包 | 用途 |
 |---|---|
-| `ws` | `/phone-tab/net` WebSocket 服务端 |
+| `ws` | `/ops-terminal/net` WebSocket 服务端 |
 | `ssh2` | SSH（密码 + keyboard-interactive） |
 
 打包用（`devDependencies`，运行时不需要）：
@@ -61,4 +61,4 @@ node tools/build.mjs      # → client/vendor/webadb.js + tools/generated-xterm-
 
 ## 表单持久化
 
-按方式存 `localStorage` 的 `dsh-phone-tab:form:<kind>`，只存 host / port / user，密码不落盘。
+按方式存 `localStorage` 的 `dsh-ops-terminal:form:<kind>`，只存 host / port / user，密码不落盘。
